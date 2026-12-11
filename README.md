@@ -28,18 +28,18 @@ crumb     hamster    Fainted   fainted   76.4      40        1        6s
 
 ## Measured
 
-From the last run of `tools/check.py` (13 of 13 checks passed) on a one-node
-k3s v1.31.4 cluster on a 4-core VM:
+From `python tools/see_it_run.py` on 2026-12-11 (13 of 13 checks of `tools/check.py` passed) on a one-node
+k3s v1.31.4 cluster in Docker Desktop on a Windows laptop:
 
 | Step | Time |
 |---|---|
-| Install the CRD and operator, operator ready | 2.3 s |
-| New Pet to awake pod | 0.9 s |
+| Install the CRD and operator, operator ready | 3.4 s |
+| New Pet to awake pod | 1.5 s |
 | Feeding (`spec.feedings` raised) to empty stomach in the status | 0.2 s |
 | `kubectl delete pod` to Fainted | 0.2 s |
-| Fainted to awake in a new pod (revive delay 10 s) | 11.5 s |
-| Unfed hamster (40 MiB stomach, 8 MiB a second) to OOMKilled and Fainted | 6.0 s |
-| Delete the Pet to pod removed (owner reference) | 2.8 s |
+| Fainted to awake in a new pod (revive delay 10 s) | 10.6 s |
+| Unfed hamster (40 MiB stomach, 8 MiB a second) to OOMKilled and Fainted | 5.6 s |
+| Delete the Pet to pod removed (owner reference) | 2.4 s |
 
 The other checks: the schema refuses a stomach under 32 MiB, the operator
 deletes the dead pod, events (Born, Awake, Fed, Fainted, Revived) are
@@ -58,11 +58,23 @@ kubectl get events --field-selector involvedObject.kind=Pet
 python3 tools/check.py              # the full end-to-end check
 ```
 
-Only k3s was tested. `tools/k3s-up.sh` starts the cluster the way it was run
-for the numbers above: k3s taken from the `rancher/k3s` image and run directly
-on the host, because k3s inside Docker could not start containers on that VM,
-and with containerd told not to lower `oom_score_adj` (root there lacks
-`CAP_SYS_RESOURCE`). The kind path in `tools/load-image.sh` was not run.
+## See it run
+
+`python tools/see_it_run.py` (needs Docker, kubectl, Playwright and Chrome) starts k3s in a Docker container the
+way k3d does (`rancher/k3s`, privileged, API on 127.0.0.1:16443), builds the image and imports it, runs the 13
+checks of `tools/check.py`, opens the result page in Chrome and removes the cluster. On 2026-12-11 on a Windows
+laptop: 8 of 8. It runs on every push in GitHub Actions, which then publishes the result page.
+`python tools/see_it_run.py https://lukascs.github.io/podpets/` checks the published page.
+
+![Result page](docs/result.png)
+
+Only k3s was tested. On a machine where k3s cannot run inside Docker, `tools/k3s-up.sh` runs the binary from the
+`rancher/k3s` image directly on a Linux host, with containerd told not to lower `oom_score_adj`. The kind path in
+`tools/load-image.sh` was not run.
+
+The image is built on `python:3.13-slim`. The first version used Ubuntu's `python3-minimal`, which has no `json`
+module, so the operator crashed at start on a fresh build; that version had only been run from an image built with
+a fuller Python.
 
 ## Parts
 

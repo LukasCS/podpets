@@ -1,13 +1,13 @@
 {
  "timings": {
   "kubernetes": "v1.31.4+k3s1",
-  "birth_to_awake_s": 0.9,
+  "birth_to_awake_s": 1.5,
   "feed_s": 0.2,
   "faint_detect_s": 0.2,
-  "revive_s": 11.5,
-  "starve_s": 6.0
+  "revive_s": 10.6,
+  "starve_s": 5.6
  },
- "table": "NAME      SPECIES    PHASE     MOOD      HUNGER%   STOMACH   FAINTS   AGE\nbiscuit   capybara   Awake     content   25.5      64        1        31s\ncrumb     hamster    Fainted   fainted   76.4      40        1        6s\n",
+ "table": "NAME      SPECIES    PHASE     MOOD      HUNGER%   STOMACH   FAINTS   AGE\nbiscuit   capybara   Awake     content   28.7      64        1        29s\ncrumb     hamster    Fainted   fainted   96.3      40        1        6s\n",
  "checks": [
   {
    "check": "unit tests",
@@ -17,7 +17,7 @@
   {
    "check": "CRD and operator installed",
    "passed": true,
-   "detail": "2.3 s, Kubernetes v1.31.4+k3s1"
+   "detail": "3.4 s, Kubernetes v1.31.4+k3s1"
   },
   {
    "check": "schema rejects a stomach under 32 MiB",
@@ -27,12 +27,12 @@
   {
    "check": "a new pet gets a pod whose memory limit is its stomach",
    "passed": true,
-   "detail": "Awake after 0.9 s, memory limit 64Mi, owner Pet"
+   "detail": "Awake after 1.5 s, memory limit 64Mi, owner Pet"
   },
   {
    "check": "hunger rises and shows in the Pet status",
    "passed": true,
-   "detail": "10 MiB of hunger, 31.7% of the memory limit, mood content"
+   "detail": "10 MiB of hunger, 38.6% of the memory limit, mood content"
   },
   {
    "check": "feeding empties the stomach",
@@ -47,12 +47,12 @@
   {
    "check": "the fainted pet wakes up in a new pod",
    "passed": true,
-   "detail": "Awake again 11.5 s later (revive delay 10 s)"
+   "detail": "Awake again 10.6 s later (revive delay 10 s)"
   },
   {
    "check": "a pet that is never fed starves (OOMKilled) and faints",
    "passed": true,
-   "detail": "6.0 s after birth: starved: its hunger reached the 40 MiB memory limit (OOMKilled)"
+   "detail": "5.6 s after birth: starved: its hunger reached the 40 MiB memory limit (OOMKilled)"
   },
   {
    "check": "the operator removes the dead pod",
@@ -72,19 +72,19 @@
   {
    "check": "deleting a pet removes its pod",
    "passed": true,
-   "detail": "2.8 s, through the owner reference"
+   "detail": "2.4 s, through the owner reference"
   }
  ],
  "operator_log": [
-  "2026-12-11 01:16:54,780 INFO podpets-check/biscuit Born: biscuit the capybara is born with a 64 MiB stomach",
-  "2026-12-11 01:16:55,500 INFO podpets-check/biscuit Awake: biscuit is awake",
-  "2026-12-11 01:17:06,803 INFO podpets-check/biscuit Fed: biscuit ate and freed 11 MiB of hunger",
-  "2026-12-11 01:17:07,163 INFO podpets-check/biscuit Fainted: its pod was deleted",
-  "2026-12-11 01:17:17,092 INFO podpets-check/biscuit Revived: biscuit wakes up after fainting",
-  "2026-12-11 01:17:18,536 INFO podpets-check/biscuit Awake: biscuit is awake",
-  "2026-12-11 01:17:19,061 INFO podpets-check/crumb Born: crumb the hamster is born with a 40 MiB stomach",
-  "2026-12-11 01:17:20,377 INFO podpets-check/crumb Awake: crumb is awake",
-  "2026-12-11 01:17:24,557 INFO podpets-check/crumb Fainted: starved: its hunger reached the 40 MiB memory limit (OOMKilled)"
+  "2026-12-11 13:05:10,245 INFO podpets-check/biscuit Born: biscuit the capybara is born with a 64 MiB stomach",
+  "2026-12-11 13:05:11,485 INFO podpets-check/biscuit Awake: biscuit is awake",
+  "2026-12-11 13:05:22,472 INFO podpets-check/biscuit Fed: biscuit ate and freed 11 MiB of hunger",
+  "2026-12-11 13:05:22,813 INFO podpets-check/biscuit Fainted: its pod was deleted",
+  "2026-12-11 13:05:32,170 INFO podpets-check/biscuit Revived: biscuit wakes up after fainting",
+  "2026-12-11 13:05:33,485 INFO podpets-check/biscuit Awake: biscuit is awake",
+  "2026-12-11 13:05:33,768 INFO podpets-check/crumb Born: crumb the hamster is born with a 40 MiB stomach",
+  "2026-12-11 13:05:35,084 INFO podpets-check/crumb Awake: crumb is awake",
+  "2026-12-11 13:05:38,892 INFO podpets-check/crumb Fainted: starved: its hunger reached the 40 MiB memory limit (OOMKilled)"
  ],
  "passed": 13,
  "total": 13

@@ -1,9 +1,9 @@
 # One small image for both the pet and the operator. Only the Python
 # standard library is used, so nothing is installed from a package index.
-ARG BASE=ubuntu:24.04
+ARG BASE=python:3.13-slim
 FROM ${BASE}
 RUN command -v python3 >/dev/null || (apt-get update \
- && apt-get install -y --no-install-recommends python3-minimal \
+ && apt-get install -y --no-install-recommends python3 \
  && rm -rf /var/lib/apt/lists/*)
 WORKDIR /app
 COPY podpets /app/podpets

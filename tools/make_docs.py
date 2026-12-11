@@ -7,7 +7,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def main():
-    ck = json.load(open(os.path.join(ROOT, "results", "check.json")))
+    ck = json.load(open(os.path.join(ROOT, "results", "check.json"), encoding="utf-8"))
     t = ck["timings"]
     items = "".join(f"<li class='{'p' if c['passed'] else 'f'}'>{'✔' if c['passed'] else '✘'} "
                     f"{html.escape(c['check'])}{': ' + html.escape(c['detail']) if c['detail'] else ''}</li>"
@@ -44,7 +44,7 @@ pod and it faints too. A fainted pet wakes up in a new pod after a short rest.</
 </body></html>
 """
     os.makedirs(os.path.join(ROOT, "docs"), exist_ok=True)
-    open(os.path.join(ROOT, "docs", "index.html"), "w").write(page)
+    open(os.path.join(ROOT, "docs", "index.html"), "w", encoding="utf-8").write(page)
 
 
 if __name__ == "__main__":

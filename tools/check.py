@@ -141,7 +141,7 @@ def main():
     summary = {"timings": timings, "table": table, "checks": checks,
                "operator_log": [l for l in logs.splitlines() if NS in l][-20:],
                "passed": sum(c["passed"] for c in checks), "total": len(checks)}
-    with open(os.path.join(ROOT, "results", "check.json"), "w") as f:
+    with open(os.path.join(ROOT, "results", "check.json"), "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=1)
         f.write("\n")
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "make_docs.py")], check=True)

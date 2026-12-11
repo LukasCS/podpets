@@ -17,16 +17,16 @@ pod and it faints too. A fainted pet wakes up in a new pod after a short rest.</
 <p>Last run of <code>tools/check.py</code> on a local k3s cluster (v1.31.4+k3s1):
 13 of 13 checks passed.</p>
 <div class="stats">
-<div><b>0.9 s</b>from Pet to awake pod</div>
+<div><b>1.5 s</b>from Pet to awake pod</div>
 <div><b>0.2 s</b>from feeding to empty stomach</div>
 <div><b>0.2 s</b>from pod kill to Fainted</div>
-<div><b>6.0 s</b>for an unfed hamster to starve</div>
+<div><b>5.6 s</b>for an unfed hamster to starve</div>
 </div>
 <h2>kubectl get pets</h2><pre>NAME      SPECIES    PHASE     MOOD      HUNGER%   STOMACH   FAINTS   AGE
-biscuit   capybara   Awake     content   25.5      64        1        31s
-crumb     hamster    Fainted   fainted   76.4      40        1        6s
+biscuit   capybara   Awake     content   28.7      64        1        29s
+crumb     hamster    Fainted   fainted   96.3      40        1        6s
 </pre>
-<h2>Checks</h2><ul><li class='p'>✔ unit tests: OK</li><li class='p'>✔ CRD and operator installed: 2.3 s, Kubernetes v1.31.4+k3s1</li><li class='p'>✔ schema rejects a stomach under 32 MiB</li><li class='p'>✔ a new pet gets a pod whose memory limit is its stomach: Awake after 0.9 s, memory limit 64Mi, owner Pet</li><li class='p'>✔ hunger rises and shows in the Pet status: 10 MiB of hunger, 31.7% of the memory limit, mood content</li><li class='p'>✔ feeding empties the stomach: hunger 10 -&gt; 0 MiB, 0.2 s after the patch</li><li class='p'>✔ killing the pod makes the pet faint: Fainted 0.2 s after kubectl delete pod: its pod was deleted</li><li class='p'>✔ the fainted pet wakes up in a new pod: Awake again 11.5 s later (revive delay 10 s)</li><li class='p'>✔ a pet that is never fed starves (OOMKilled) and faints: 6.0 s after birth: starved: its hunger reached the 40 MiB memory limit (OOMKilled)</li><li class='p'>✔ the operator removes the dead pod</li><li class='p'>✔ events tell the story: Awake, Born, Fainted, Fed, Revived</li><li class='p'>✔ kubectl get pets shows species, phase, mood, hunger and faints</li><li class='p'>✔ deleting a pet removes its pod: 2.8 s, through the owner reference</li></ul>
+<h2>Checks</h2><ul><li class='p'>✔ unit tests: OK</li><li class='p'>✔ CRD and operator installed: 3.4 s, Kubernetes v1.31.4+k3s1</li><li class='p'>✔ schema rejects a stomach under 32 MiB</li><li class='p'>✔ a new pet gets a pod whose memory limit is its stomach: Awake after 1.5 s, memory limit 64Mi, owner Pet</li><li class='p'>✔ hunger rises and shows in the Pet status: 10 MiB of hunger, 38.6% of the memory limit, mood content</li><li class='p'>✔ feeding empties the stomach: hunger 10 -&gt; 0 MiB, 0.2 s after the patch</li><li class='p'>✔ killing the pod makes the pet faint: Fainted 0.2 s after kubectl delete pod: its pod was deleted</li><li class='p'>✔ the fainted pet wakes up in a new pod: Awake again 10.6 s later (revive delay 10 s)</li><li class='p'>✔ a pet that is never fed starves (OOMKilled) and faints: 5.6 s after birth: starved: its hunger reached the 40 MiB memory limit (OOMKilled)</li><li class='p'>✔ the operator removes the dead pod</li><li class='p'>✔ events tell the story: Awake, Born, Fainted, Fed, Revived</li><li class='p'>✔ kubectl get pets shows species, phase, mood, hunger and faints</li><li class='p'>✔ deleting a pet removes its pod: 2.4 s, through the owner reference</li></ul>
 <h2>Operator log</h2><pre>podpets-check/biscuit Born: biscuit the capybara is born with a 64 MiB stomach
 podpets-check/biscuit Awake: biscuit is awake
 podpets-check/biscuit Fed: biscuit ate and freed 11 MiB of hunger
