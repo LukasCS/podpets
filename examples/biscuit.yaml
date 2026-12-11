@@ -1,0 +1,8 @@
+apiVersion: podpets.lukascs.dev/v1
+kind: Pet
+metadata:
+  name: biscuit
+spec:
+  species: capybara
+  appetiteMiB: 64
+  biteMiB: 1

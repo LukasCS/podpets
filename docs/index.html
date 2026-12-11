@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PodPets: a virtual pet is a pod</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;color:#232136;background:#fdf8f2}
+pre{background:#232136;color:#f6efe6;padding:1rem;overflow-x:auto;border-radius:6px;font-size:.85rem}
+li.p{color:#245c36} li.f{color:#a11} .stats{display:flex;gap:1rem;flex-wrap:wrap}
+.stats div{background:#fff;border:1px solid #e3d7c8;border-radius:8px;padding:.6rem 1rem}
+.stats b{display:block;font-size:1.4rem}
+</style></head><body>
+<h1>PodPets</h1>
+<p>A virtual pet is a Kubernetes pod. A custom resource called <code>Pet</code> describes it, and an
+operator looks after it. The pet's stomach is the pod's memory limit: every second the pet gets
+hungrier by using more memory. Feed it (raise <code>spec.feedings</code>) and the memory is freed.
+Forget to feed it and the kernel stops it for using too much memory, and the pet faints. Delete its
+pod and it faints too. A fainted pet wakes up in a new pod after a short rest.</p>
+<p>Last run of <code>tools/check.py</code> on a local k3s cluster (v1.31.4+k3s1):
+13 of 13 checks passed.</p>
+<div class="stats">
+<div><b>0.9 s</b>from Pet to awake pod</div>
+<div><b>0.2 s</b>from feeding to empty stomach</div>
+<div><b>0.2 s</b>from pod kill to Fainted</div>
+<div><b>6.0 s</b>for an unfed hamster to starve</div>
+</div>
+<h2>kubectl get pets</h2><pre>NAME      SPECIES    PHASE     MOOD      HUNGER%   STOMACH   FAINTS   AGE
+biscuit   capybara   Awake     content   25.5      64        1        31s
+crumb     hamster    Fainted   fainted   76.4      40        1        6s
+</pre>
+<h2>Checks</h2><ul><li class='p'>✔ unit tests: OK</li><li class='p'>✔ CRD and operator installed: 2.3 s, Kubernetes v1.31.4+k3s1</li><li class='p'>✔ schema rejects a stomach under 32 MiB</li><li class='p'>✔ a new pet gets a pod whose memory limit is its stomach: Awake after 0.9 s, memory limit 64Mi, owner Pet</li><li class='p'>✔ hunger rises and shows in the Pet status: 10 MiB of hunger, 31.7% of the memory limit, mood content</li><li class='p'>✔ feeding empties the stomach: hunger 10 -&gt; 0 MiB, 0.2 s after the patch</li><li class='p'>✔ killing the pod makes the pet faint: Fainted 0.2 s after kubectl delete pod: its pod was deleted</li><li class='p'>✔ the fainted pet wakes up in a new pod: Awake again 11.5 s later (revive delay 10 s)</li><li class='p'>✔ a pet that is never fed starves (OOMKilled) and faints: 6.0 s after birth: starved: its hunger reached the 40 MiB memory limit (OOMKilled)</li><li class='p'>✔ the operator removes the dead pod</li><li class='p'>✔ events tell the story: Awake, Born, Fainted, Fed, Revived</li><li class='p'>✔ kubectl get pets shows species, phase, mood, hunger and faints</li><li class='p'>✔ deleting a pet removes its pod: 2.8 s, through the owner reference</li></ul>
+<h2>Operator log</h2><pre>podpets-check/biscuit Born: biscuit the capybara is born with a 64 MiB stomach
+podpets-check/biscuit Awake: biscuit is awake
+podpets-check/biscuit Fed: biscuit ate and freed 11 MiB of hunger
+podpets-check/biscuit Fainted: its pod was deleted
+podpets-check/biscuit Revived: biscuit wakes up after fainting
+podpets-check/biscuit Awake: biscuit is awake
+podpets-check/crumb Born: crumb the hamster is born with a 40 MiB stomach
+podpets-check/crumb Awake: crumb is awake
+podpets-check/crumb Fainted: starved: its hunger reached the 40 MiB memory limit (OOMKilled)</pre>
+<p><a href="https://github.com/LukasCS/podpets">Source</a></p>
+</body></html>

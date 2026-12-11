@@ -1,0 +1,81 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: pets.podpets.lukascs.dev
+spec:
+  group: podpets.lukascs.dev
+  names:
+    kind: Pet
+    plural: pets
+    singular: pet
+    shortNames: [pt]
+  scope: Namespaced
+  versions:
+    - name: v1
+      served: true
+      storage: true
+      subresources:
+        status: {}
+      additionalPrinterColumns:
+        - {name: Species, type: string, jsonPath: .spec.species}
+        - {name: Phase, type: string, jsonPath: .status.phase}
+        - {name: Mood, type: string, jsonPath: .status.mood}
+        - {name: Hunger%, type: number, jsonPath: .status.hungerPercent}
+        - {name: Stomach, type: string, jsonPath: .spec.appetiteMiB}
+        - {name: Faints, type: integer, jsonPath: .status.faints}
+        - {name: Age, type: date, jsonPath: .metadata.creationTimestamp}
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec:
+              type: object
+              properties:
+                species:
+                  type: string
+                  enum: [cat, dog, axolotl, capybara, hamster]
+                  default: cat
+                appetiteMiB:
+                  description: Stomach size. This becomes the pod's memory limit in MiB.
+                  type: integer
+                  minimum: 32
+                  maximum: 512
+                  default: 64
+                biteMiB:
+                  description: How many MiB of hunger the pet gains each tick.
+                  type: integer
+                  minimum: 1
+                  maximum: 16
+                  default: 2
+                tickSeconds:
+                  type: number
+                  minimum: 0.1
+                  maximum: 60
+                  default: 1
+                feedings:
+                  description: Raise this number by one to feed the pet once.
+                  type: integer
+                  minimum: 0
+                  default: 0
+                reviveAfterSeconds:
+                  description: How long a fainted pet stays down before its pod is created again.
+                  type: integer
+                  minimum: 1
+                  maximum: 3600
+                  default: 10
+            status:
+              type: object
+              properties:
+                phase: {type: string}
+                mood: {type: string}
+                hungerMiB: {type: integer}
+                memoryUsedMiB: {type: number}
+                hungerPercent: {type: number}
+                fedCount: {type: integer}
+                faints: {type: integer}
+                revives: {type: integer}
+                lastFaintReason: {type: string}
+                faintedAt: {type: string}
+                podName: {type: string}
+                podUID: {type: string}
+                observedGeneration: {type: integer}

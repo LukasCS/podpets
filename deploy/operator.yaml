@@ -1,0 +1,74 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: podpets-system
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: podpets-operator
+  namespace: podpets-system
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: podpets-operator
+rules:
+  - apiGroups: [podpets.lukascs.dev]
+    resources: [pets]
+    verbs: [get, list, watch]
+  - apiGroups: [podpets.lukascs.dev]
+    resources: [pets/status]
+    verbs: [get, patch]
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [get, list, watch, create, delete]
+  - apiGroups: [""]
+    resources: [events]
+    verbs: [create]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: podpets-operator
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: podpets-operator
+subjects:
+  - kind: ServiceAccount
+    name: podpets-operator
+    namespace: podpets-system
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: podpets-operator
+  namespace: podpets-system
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate  # never two operators at once
+  selector:
+    matchLabels: {app: podpets-operator}
+  template:
+    metadata:
+      labels: {app: podpets-operator}
+    spec:
+      serviceAccountName: podpets-operator
+      containers:
+        - name: operator
+          image: podpets:0.1
+          imagePullPolicy: IfNotPresent
+          command: ["python3", "-m", "podpets.operator"]
+          env:
+            - {name: PET_IMAGE, value: "podpets:0.1"}
+            - {name: PET_PULL_POLICY, value: IfNotPresent}
+          resources:
+            limits: {memory: 96Mi, cpu: 200m}
+            requests: {memory: 48Mi, cpu: 20m}
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65534
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
